@@ -1,0 +1,44 @@
+# Render Blueprint: cria o site + banco de dados com 1 clique (Render → New → Blueprint).
+# Custo aproximado: site US$ 7/mês + banco US$ 6/mês (planos pagos, sem "dormir" e sem apagar dados).
+services:
+  - type: web
+    runtime: docker
+    name: mythora-loja-j48l6
+    rootDir: web
+    dockerfilePath: ./Dockerfile
+    plan: 0.5c-512mb
+    region: virginia
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mythora-banco
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: STORAGE_DRIVER
+        value: db
+      - key: NODE_ENV
+        value: production
+      # Preencha no painel quando o Render pedir:
+      - key: OWNER_EMAIL          # seu Gmail (login de dono e para onde vai a senha do mês)
+        sync: false
+      - key: RESEND_API_KEY       # chave do Resend (envio de e-mails)
+        sync: false
+      - key: MP_ACCESS_TOKEN      # Mercado Pago (pode deixar vazio no começo)
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY    # opcional: IA que analisa a imagem
+        sync: false
+      - key: OPENAI_API_KEY       # opcional: IA que gera o fundo da arte
+        sync: false
+databases:
+  - name: mythora-banco
+    plan: 0.1c-256mb
+    region: virginia
+    databaseName: mythora
+    user: mythora
